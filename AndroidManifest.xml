@@ -1,6 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="np.evan.lockscreen" android:versionCode="18" android:versionName="0.9.4">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="np.evan.lockscreen" android:versionCode="19" android:versionName="0.9.5">
  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34"/>
  <uses-permission android:name="moe.shizuku.manager.permission.API_V23"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
  <queries><package android:name="com.google.android.apps.maps"/><package android:name="com.oplus.themestore"/><package android:name="com.heytap.themestore"/><package android:name="moe.shizuku.privileged.api"/><package android:name="com.saad_khan_rind.atmosphere_effect"/><package android:name="com.saad_khan_rind.atmosphere_effect.debug"/><intent><action android:name="android.service.wallpaper.WallpaperService"/></intent><intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent><intent><action android:name="android.media.action.STILL_IMAGE_CAMERA_SECURE"/></intent><intent><action android:name="org.adw.launcher.THEMES"/></intent><intent><action android:name="com.novalauncher.THEME"/></intent></queries>
  <application android:label="Lockscreen Studio" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:supportsRtl="true">
   <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true"/>
