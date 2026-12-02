@@ -158,3 +158,4 @@ licenses. See [NOTICE.md](NOTICE.md).
 This project isn't affiliated with or endorsed by realme, OPPO, OnePlus or Google. Their
 names and trademarks belong to their owners. Use at your own risk: the app changes
 system settings on your phone, although every change can be restored.
+
