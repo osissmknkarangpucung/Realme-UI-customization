@@ -25,10 +25,11 @@ public final class ShellService extends Binder {
  @Override protected boolean onTransact(int code,Parcel data,Parcel reply,int flags)throws RemoteException{
   if(code==INTERFACE_TRANSACTION){reply.writeString(DESCRIPTOR);return true;}
   if(code==16777115){System.exit(0);return true;}
-  if(code<1||code>21)return super.onTransact(code,data,reply,flags);
+  if(code<1||code>22)return super.onTransact(code,data,reply,flags);
   data.enforceInterface(DESCRIPTOR);String result;
   try{
-   if(code>=19){result=displayAction(code,data);}
+   if(code==22){result=grantOwnPermissions();}
+   else if(code>=19){result=displayAction(code,data);}
    else if(code>=15){result=shadeAction(code,data);}
    else if(code>=9){result=aodAction(code,data);}
    else if(code==1){String path=data.readString();boolean safe=data.readInt()!=0;if(recovery.pending())throw new IOException("Keep or revert the previous theme first");String previous=lastThemePath;result=apply(path,false);if(!result.contains("unavailable")){if(safe){awaitingPath=path;long until=recovery.arm(()->{if(previous!=null){try{String restored=apply(previous,false);if(restored.contains("unavailable"))throw new IOException("Rollback completion is unknown");lastThemePath=previous;}catch(Exception e){selection.restore();lastThemePath=null;}}else selection.restore();});result="CONFIRM:"+until+":Keep this lock screen? Otherwise the last Studio theme, or default keyguard, is restored.";}else lastThemePath=path;}}
@@ -49,6 +50,14 @@ public final class ShellService extends Binder {
   ShadeLab.Readback r=null;try{r=shade.readback();report=r.text;}catch(Exception e){report="Readback unavailable: "+e.getMessage();if(!error){error=true;note=report;}}
   org.json.JSONObject colors=new org.json.JSONObject();String blur="";boolean night=false;if(r!=null){for(Map.Entry<String,String> c:r.colors.entrySet())colors.put(c.getKey(),c.getValue());blur=r.blur;night=r.night;}
   return "SHADE:"+new org.json.JSONObject().put("error",error).put("note",note).put("report",report).put("backup",shade.hasBackup()).put("blur",blur).put("night",night).put("colors",colors).toString();
+ }
+ /** Gives this app notification and write-settings access from the Shizuku shell, so no Settings screen toggle is needed. */
+ private String grantOwnPermissions(){
+  final String pkg="np.evan.lockscreen";StringBuilder out=new StringBuilder("PERMS:");String user="0";
+  try{user=command("/system/bin/am","get-current-user");}catch(Exception ignored){}
+  try{command("/system/bin/pm","grant","--user",user,pkg,"android.permission.POST_NOTIFICATIONS");out.append("notifications=ok;");}catch(Exception e){out.append("notifications=").append(e.getMessage()==null?"failed":e.getMessage().replace(';',',').replace('\n',' ')).append(';');}
+  try{command("/system/bin/appops","set","--user",user,pkg,"WRITE_SETTINGS","allow");out.append("settings=ok;");}catch(Exception e){out.append("settings=").append(e.getMessage()==null?"failed":e.getMessage().replace(';',',').replace('\n',' ')).append(';');}
+  return out.toString();
  }
  private Set<String> aodTemplates;
  private synchronized Set<String> nativeAodTemplates()throws Exception{
@@ -150,4 +159,5 @@ public final class ShellService extends Binder {
   if(p.exitValue()!=0||lower.startsWith("error")||lower.startsWith("exception")||lower.startsWith("cmd: failure")||lower.contains("failure calling service")||lower.contains("\nerror:")||lower.contains("securityexception")||lower.contains("permission denial")||lower.contains("permission denied"))throw new IOException(text.isEmpty()?"Phone command failed":text);
   return text;
  }
-}
+ }
+   
