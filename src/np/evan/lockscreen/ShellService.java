@@ -159,5 +159,4 @@ public final class ShellService extends Binder {
   if(p.exitValue()!=0||lower.startsWith("error")||lower.startsWith("exception")||lower.startsWith("cmd: failure")||lower.contains("failure calling service")||lower.contains("\nerror:")||lower.contains("securityexception")||lower.contains("permission denial")||lower.contains("permission denied"))throw new IOException(text.isEmpty()?"Phone command failed":text);
   return text;
  }
- }
-   
+}
